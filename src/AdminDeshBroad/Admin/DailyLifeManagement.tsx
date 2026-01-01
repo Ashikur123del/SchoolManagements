@@ -7,15 +7,14 @@ import {
   Plus,
 } from "lucide-react";
 
-// --- Interfaces ---
+// --- Interfaces & Types ---
 type ViewOption = "Day" | "Week" | "Month";
 
-interface NoticeProps {
+interface NoticeItem {
   date: string;
   title: string;
   author: string;
   timeAgo: string;
-  color: string;
 }
 
 interface TrafficStat {
@@ -122,7 +121,7 @@ const TrafficCard: React.FC = () => {
 
 // 3. Notice Board
 const NoticeBoard: React.FC = () => {
-  const notices = [
+  const notices: NoticeItem[] = [
     { date: '16 June, 2019', title: 'Great School management system text of the printing.', author: 'Jennyfar Lopez', timeAgo: '5 min ago' },
     { date: '15 June, 2019', title: 'Emergency holiday notice for summer vacation.', author: 'Admin', timeAgo: '1 hour ago' },
     { date: '14 June, 2019', title: 'New teacher recruitment process starting.', author: 'Principal', timeAgo: '2 days ago' },
@@ -184,22 +183,18 @@ const DailyLifeManagement: React.FC = () => {
 
   return (
     <div className="p-4 md:p-8 bg-[#F0F1F3] min-h-screen flex flex-col relative">
-      {/* Upper Grid: Calendar, Traffic, Notice */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <CalendarCard />
         <TrafficCard />
         <NoticeBoard />
       </div>
 
-      {/* Social Media Counter Grid */}
       <SocialSection />
 
-      {/* Footer */}
       <footer className="mt-auto pt-10 pb-4 text-gray-500 text-sm text-center">
         © Copyrights <b>akkhor</b> {new Date().getFullYear()}. All rights reserved. Designed by <b>PsdBosS</b>
       </footer>
 
-      {/* Back to Top Button */}
       <button
         onClick={scrollToTop}
         className="fixed bottom-6 right-6 w-12 h-12 rounded-full bg-[#0d2b4f] text-white flex items-center justify-center shadow-2xl hover:bg-pink-600 transition-all z-50"

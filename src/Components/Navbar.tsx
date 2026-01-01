@@ -12,11 +12,11 @@ const Navbar: React.FC<NavbarProps> = ({ setSidebarOpen, sidebarOpen }) => {
   const [isDark, setIsDark] = useState<boolean>(false);
   const [showProfileMenu, setShowProfileMenu] = useState<boolean>(false);
   
-  // Ref এর জন্য HTMLDivElement টাইপ সেট করা হয়েছে
+  // Ref এর টাইপ HTMLDivElement রাখা হয়েছে
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // থিম চেক
+    // থিম চেক এবং ইনিশিয়ালাইজেশন
     const theme = localStorage.getItem('theme');
     if (theme === 'dark') {
       setIsDark(true);
@@ -24,6 +24,7 @@ const Navbar: React.FC<NavbarProps> = ({ setSidebarOpen, sidebarOpen }) => {
     }
 
     // ড্রপডাউন মেনুর বাইরে ক্লিক করলে বন্ধ করার লজিক
+    // এখানে 'e.target as Node' ব্যবহার করা হয়েছে টাইপ এরর এড়াতে
     const handleClickOutside = (e: MouseEvent) => {
       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
         setShowProfileMenu(false);
@@ -37,17 +38,24 @@ const Navbar: React.FC<NavbarProps> = ({ setSidebarOpen, sidebarOpen }) => {
   const toggleTheme = (): void => {
     const dark = !isDark;
     setIsDark(dark);
-    document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
+    if (dark) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
   };
 
   return (
     <nav className="h-20 bg-white/80 dark:bg-[#0f111a]/80 backdrop-blur-md border-b border-gray-100 dark:border-white/5 flex items-center justify-between px-6 sticky top-0 z-40 transition-all duration-300">
       <div className="flex items-center gap-4">
-        {/* মোবাইল এবং ডেস্কটপ মেনু বাটন */}
+        {/* মেনু বাটন */}
         <button 
+          type="button" // Accessibility এর জন্য টাইপ ডিফাইন করা ভালো
           onClick={() => setSidebarOpen(!sidebarOpen)} 
           className="p-2.5 text-gray-500 dark:text-gray-400 hover:bg-[#ffa001]/10 hover:text-[#ffa001] rounded-xl transition-all active:scale-95"
+          aria-label="Toggle Sidebar"
         >
           <Menu size={22} />
         </button>
@@ -64,8 +72,9 @@ const Navbar: React.FC<NavbarProps> = ({ setSidebarOpen, sidebarOpen }) => {
       </div>
 
       <div className="flex items-center gap-2 md:gap-4">
-        {/* থিম টগল বাটন */}
+        {/* থিম টগল */}
         <button 
+          type="button"
           onClick={toggleTheme} 
           className="p-2.5 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 rounded-xl transition-all"
         >
@@ -89,7 +98,7 @@ const Navbar: React.FC<NavbarProps> = ({ setSidebarOpen, sidebarOpen }) => {
             />
             <ChevronDown 
               size={14} 
-              className={`text-gray-400 transition-transform ${showProfileMenu ? 'rotate-180' : ''}`} 
+              className={`text-gray-400 transition-transform duration-200 ${showProfileMenu ? 'rotate-180' : ''}`} 
             />
           </div>
 
@@ -99,14 +108,15 @@ const Navbar: React.FC<NavbarProps> = ({ setSidebarOpen, sidebarOpen }) => {
                 initial={{ opacity: 0, y: 15 }} 
                 animate={{ opacity: 1, y: 0 }} 
                 exit={{ opacity: 0, y: 15 }} 
+                transition={{ duration: 0.2 }}
                 className="absolute right-0 mt-3 w-56 bg-white dark:bg-[#1a1c23] rounded-2xl shadow-2xl py-2 border border-gray-100 dark:border-white/10 overflow-hidden"
               >
-                <a href="#profile" className="flex items-center gap-3 px-4 py-2.5 text-[14px] text-gray-600 dark:text-gray-300 hover:bg-[#ffa001]/10 hover:text-[#ffa001] transition-all">
+                <button className="flex items-center gap-3 px-4 py-2.5 text-[14px] text-gray-600 dark:text-gray-300 hover:bg-[#ffa001]/10 hover:text-[#ffa001] transition-all w-full text-left">
                   <User size={17} /> My Profile
-                </a>
-                <a href="#settings" className="flex items-center gap-3 px-4 py-2.5 text-[14px] text-gray-600 dark:text-gray-300 hover:bg-[#ffa001]/10 hover:text-[#ffa001] transition-all">
+                </button>
+                <button className="flex items-center gap-3 px-4 py-2.5 text-[14px] text-gray-600 dark:text-gray-300 hover:bg-[#ffa001]/10 hover:text-[#ffa001] transition-all w-full text-left">
                   <Settings size={17} /> Settings
-                </a>
+                </button>
                 <div className="h-px bg-gray-50 dark:bg-white/5 my-2 mx-4"></div>
                 <button 
                   className="flex items-center gap-3 px-4 py-2.5 text-[14px] text-red-500 w-full text-left hover:bg-red-50 dark:hover:bg-red-500/10 transition-all font-medium"
